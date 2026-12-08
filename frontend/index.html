@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeX</title><link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
+<header><button id="menu" aria-label="Menu">☰</button><img src="assets/logo.svg" alt="" width="28">
+<b>CodeX</b><small>Write. Compile. Execute.</small><span class="grow"></span>
+<select id="lang" aria-label="Language"><option value="java">Java</option><option value="python">Python 3</option><option value="c">C (GCC)</option></select>
+<button id="theme">Theme</button><button id="reset">Reset</button><button id="save">Save</button><button id="full">Full screen</button><button id="run">Run</button></header>
+<nav id="side"></nav>
+<main>
+<section id="compiler"><div class="bar"><span id="file"></span><span class="grow"></span>
+<button id="clear">Clear</button><button id="copy">Copy</button><button id="download">Download</button><label class="btn">Upload<input id="upload" type="file" accept=".java,.py,.c" hidden></label></div>
+<div id="editor">Loading editor…</div>
+<div class="bar"><button data-tab="stdin">Input</button><button data-tab="out">Output</button><button data-tab="err">Compiler Errors</button><span class="grow"></span><span id="meta" aria-live="polite"></span><button id="copyOut">Copy output</button><button id="clearOut">Clear output</button></div>
+<textarea id="stdin" placeholder="Standard input for your program"></textarea><pre id="out"></pre><pre id="err"></pre></section>
+<section id="page" hidden></section>
+</main><div id="toast" role="status"></div>
+<script src="js/examples.js"></script><script src="js/ui.js"></script><script src="js/editor.js"></script><script src="js/compiler.js"></script><script src="js/app.js"></script>
+</body></html>

@@ -1,0 +1,4 @@
+#menu{display:none}
+@media(max-width:900px){body{grid:"h" auto "m" 1fr/1fr}#menu{display:block}
+nav{display:none;position:fixed;z-index:9;top:56px;bottom:0;width:200px;background:var(--panel)}nav.open{display:flex}}
+@media(max-width:600px){body{height:auto;min-height:100dvh}header small{display:none}button,select,.btn{min-height:40px}#editor{flex:none;height:55dvh}textarea,pre{height:200px}}
