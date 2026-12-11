@@ -1,18 +1,148 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CodeX</title><link rel="icon" href="assets/logo.svg">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"></head><body>
-<header><button id="menu" aria-label="Menu">☰</button><img src="assets/logo.svg" alt="" width="28">
-<b>CodeX</b><small>Write. Compile. Execute.</small><span class="grow"></span>
-<select id="lang" aria-label="Language"><option value="java">Java</option><option value="python">Python 3</option><option value="c">C (GCC)</option></select>
-<button id="theme">Theme</button><button id="reset">Reset</button><button id="save">Save</button><button id="full">Full screen</button><button id="run">Run</button></header>
-<nav id="side"></nav>
-<main>
-<section id="compiler"><div class="bar"><span id="file"></span><span class="grow"></span>
-<button id="clear">Clear</button><button id="copy">Copy</button><button id="download">Download</button><label class="btn">Upload<input id="upload" type="file" accept=".java,.py,.c" hidden></label></div>
-<div id="editor">Loading editor…</div>
-<div class="bar"><button data-tab="stdin">Input</button><button data-tab="out">Output</button><button data-tab="err">Compiler Errors</button><span class="grow"></span><span id="meta" aria-live="polite"></span><button id="copyOut">Copy output</button><button id="clearOut">Clear output</button></div>
-<textarea id="stdin" placeholder="Standard input for your program"></textarea><pre id="out"></pre><pre id="err"></pre></section>
-<section id="page" hidden></section>
-</main><div id="toast" role="status"></div>
-<script src="js/examples.js"></script><script src="js/ui.js"></script><script src="js/editor.js"></script><script src="js/compiler.js"></script><script src="js/app.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CodeX 2.0 — Browser IDE</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header>
+    <button id="menu" aria-label="Toggle Sidebar" title="Toggle Sidebar (Ctrl+B)">☰</button>
+    <img src="assets/logo.svg" alt="CodeX" width="24" height="24">
+    <b>CodeX <span class="badge">2.0</span></b>
+    <span class="grow"></span>
+    <select id="lang" aria-label="Language">
+      <option value="java">Java (JDK 17)</option>
+      <option value="python">Python 3.14</option>
+      <option value="c">C (GCC 14)</option>
+      <option value="cpp">C++ (GCC 14)</option>
+      <option value="javascript">JavaScript (Node 22)</option>
+    </select>
+    <button id="fontDec" title="Decrease Font Size" aria-label="Decrease Font Size">A-</button>
+    <button id="fontInc" title="Increase Font Size" aria-label="Increase Font Size">A+</button>
+    <button id="format" title="Format Code (Shift+Alt+F)">Format</button>
+    <button id="theme" title="Toggle Dark/Light Theme">Theme</button>
+    <button id="reset" title="Reset Current File">Reset</button>
+    <button id="save" title="Save to Workspace">Save</button>
+    <button id="full" title="Toggle Full Screen">Full</button>
+    <button id="cancel" hidden title="Cancel Execution">Cancel</button>
+    <button id="run" class="primary" title="Run Code (Ctrl+Enter)">▶ Run</button>
+  </header>
+
+  <div id="workspace">
+    <nav id="side" aria-label="Sidebar">
+      <div class="side-tabs">
+        <button data-side="files" class="on">Files</button>
+        <button data-side="examples">Examples</button>
+        <button data-side="history">History</button>
+        <button data-side="docs">Docs</button>
+      </div>
+      <div id="side-body"></div>
+    </nav>
+
+    <main id="compiler">
+      <div id="tabs-bar">
+        <div id="tabs" role="tablist"></div>
+        <button id="new-file" title="New File">+ New</button>
+      </div>
+
+      <div class="bar">
+        <span id="file" class="file-label"></span>
+        <span class="grow"></span>
+        <button id="clear">Clear</button>
+        <button id="copy">Copy</button>
+        <button id="download">Download</button>
+        <label class="btn">Upload<input id="upload" type="file" accept=".java,.py,.c,.cpp,.js" hidden></label>
+      </div>
+
+      <div id="editor-wrap">
+        <div id="editor"><div class="skeleton">Loading Monaco Editor…</div></div>
+      </div>
+
+      <div id="splitter" role="separator" aria-orientation="horizontal" title="Drag to resize console"></div>
+
+      <div id="console-wrap">
+        <div class="bar console-bar">
+          <button data-tab="stdin" class="on">Input</button>
+          <button data-tab="out">Output</button>
+          <button data-tab="err">Errors</button>
+          <button data-tab="tests">Test Cases</button>
+          <button data-tab="ai">AI Assistant</button>
+          <span class="grow"></span>
+          <span id="meta" aria-live="polite"></span>
+          <button id="copyOut">Copy</button>
+          <button id="clearOut">Clear</button>
+        </div>
+
+        <div id="console-body">
+          <textarea id="stdin" placeholder="Standard input for your program (stdin)…"></textarea>
+          <pre id="out" hidden></pre>
+          <pre id="err" hidden></pre>
+          <div id="tests" hidden>
+            <div class="tc-toolbar">
+              <button id="tc-add">+ Add Test Case</button>
+              <button id="tc-run-all" class="primary">▶ Run All</button>
+              <span id="tc-summary"></span>
+            </div>
+            <div id="tc-list"></div>
+          </div>
+          <div id="ai" hidden>
+            <div class="ai-toolbar">
+              <button data-ai="explain">Explain</button>
+              <button data-ai="bugs">Find Bugs</button>
+              <button data-ai="fix">Fix Errors</button>
+              <button data-ai="optimize">Optimize</button>
+              <button data-ai="complexity">Complexity</button>
+              <button data-ai="testcases">Gen Tests</button>
+              <button data-ai="convert">Convert</button>
+              <select id="ai-target" aria-label="Target language for conversion">
+                <option value="python">to Python</option>
+                <option value="java">to Java</option>
+                <option value="c">to C</option>
+                <option value="cpp">to C++</option>
+                <option value="javascript">to JS</option>
+              </select>
+            </div>
+            <div id="ai-out" class="ai-output">Select an AI action above to analyze or improve your code.</div>
+            <div id="ai-apply-bar" hidden>
+              <button id="ai-apply" class="primary">Apply Suggested Code</button>
+              <button id="ai-dismiss">Dismiss</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer id="statusbar">
+    <span id="sb-lang">Java</span>
+    <span id="sb-pos">Ln 1, Col 1</span>
+    <span id="sb-font">14px</span>
+    <span class="grow"></span>
+    <span id="sb-status">Ready</span>
+  </footer>
+
+  <div id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <p id="modal-msg"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel">Cancel</button>
+        <button id="modal-ok" class="primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/examples.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/compiler.js"></script>
+  <script src="js/testcases.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

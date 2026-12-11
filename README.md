@@ -1,25 +1,49 @@
-# CodeX
-Write. Compile. Execute. Java, Python 3 and C through Judge0.
+# CodeX 2.0
+Write. Compile. Execute. A browser-based IDE for **Java (JDK 17)**, **Python 3.14**, **C (GCC 14)**, **C++ (GCC 14)**, and **JavaScript (Node 22)** powered by Judge0 and Monaco Editor.
 
-## Run locally (Python 3.10+)
-    cd backend
-    python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-    pip install -r requirements.txt
-    cp .env.example .env
-    uvicorn main:app --reload
-Open http://localhost:8000
+## Features
+- **VS Code-inspired UI**: Dark/Light themes, collapsible sidebar, multi-file tabs, resizable console splitter, status bar, and responsive layout.
+- **Monaco Editor**: Syntax highlighting, IntelliSense/snippets, code folding, find & replace, adjustable font size, code formatting (`Shift+Alt+F`), and `Ctrl+Enter` to run.
+- **Test-Case Manager**: Create multiple test cases with custom `stdin` and expected output, run individual or all cases, and view Passed/Failed/TLE/Runtime Error results.
+- **CodeX AI Assistant**: Optional Gemini-powered assistant (`/api/ai`) for explaining code, finding bugs, fixing errors, optimizing, complexity analysis, generating test cases, and converting between languages.
+- **Workspace Management**: Create, rename, and delete files, upload/download source files, auto-save to `localStorage`, and view recent run history.
 
-## Configuration (backend/.env)
-- Public instance (default): https://ce.judge0.com. For trials only; your code is sent to it.
-- RapidAPI: JUDGE0_URL=https://judge0-ce.p.rapidapi.com, JUDGE0_RAPIDAPI_HOST=judge0-ce.p.rapidapi.com, JUDGE0_KEY=your key
-- Self-hosted: set JUDGE0_URL, and JUDGE0_KEY if auth is enabled.
+## Run Locally (Python 3.10+)
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn main:app --reload
+```
+Open `http://localhost:8000`.
 
-Language IDs (config.py): Java 62, Python 71, C 50. Check GET /languages on your instance.
+## Environment Variables (`backend/.env`)
+| Variable | Default | Description |
+|---|---|---|
+| `JUDGE0_URL` | `https://ce.judge0.com` | Judge0 API base URL |
+| `JUDGE0_KEY` | *(empty)* | RapidAPI key or Judge0 `X-Auth-Token` |
+| `JUDGE0_RAPIDAPI_HOST` | *(empty)* | RapidAPI host (e.g. `judge0-ce.p.rapidapi.com`) |
+| `RATE_PER_MINUTE` | `20` | Per-IP rate limit per minute |
+| `MAX_OUTPUT_CHARS` | `65536` | Max characters returned per output stream |
+| `GEMINI_API_KEY` | *(empty)* | Google Gemini API key for AI Assistant |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model ID |
+| `ALLOWED_ORIGINS` | *(empty)* | Comma-separated CORS origins (if needed) |
 
-## Deploy
-Use any Python host, with `backend` as the working directory and `frontend` beside it:
-`uvicorn main:app --host 0.0.0.0 --port $PORT`. Set the variables on the host and use HTTPS.
-The rate limit is in memory and per process; behind a proxy, set uvicorn's --forwarded-allow-ips.
+## API Endpoints
+- `GET /api/health` — Returns server status, supported languages, and whether AI is enabled.
+- `POST /api/run` — Executes `{ language, source, stdin }` via Judge0.
+- `POST /api/ai` — Runs `{ action, language, source, error, target_language }` via Gemini API.
 
-## Test checklist
-Run each language, then try stdin, a syntax error, a divide by zero and an endless loop.
+## Deploy to Vercel
+The repository includes [vercel.json](vercel.json), [api/index.py](api/index.py), and [requirements.txt](requirements.txt).
+1. Import `MohanAddanki25/CodeX` into Vercel.
+2. Set environment variables (recommended: RapidAPI Judge0 credentials + `GEMINI_API_KEY`).
+3. Deploy.
+
+## Testing
+```bash
+backend\.venv\Scripts\python.exe -m pytest tests/test_api.py -v
+```
